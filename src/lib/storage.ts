@@ -1,27 +1,59 @@
-import { CalculationResult } from './inheritance';
+import { CalculationResult, DEFAULT_OPINIONS, Opinions } from './inheritance';
 
-const STORAGE_KEY = 'waris-islam-history';
+// v2: format hasil berubah (pecahan eksak, rincian harta). Riwayat v1 tidak dibaca lagi.
+const STORAGE_KEY = 'wharis-history-v2';
+const OPINIONS_KEY = 'wharis-opinions';
 
 export function getHistory(): CalculationResult[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    const list = data ? (JSON.parse(data) as CalculationResult[]) : [];
+    return list.filter(x => x && x.version === 2);
   } catch {
     return [];
   }
 }
 
 export function saveCalculation(result: CalculationResult): void {
-  const history = getHistory();
-  history.unshift(result);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 50)));
+  try {
+    const history = getHistory();
+    history.unshift(result);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 50)));
+  } catch {
+    // penyimpanan penuh/diblokir: hasil tetap tampil, hanya tidak masuk riwayat
+  }
 }
 
 export function deleteCalculation(id: string): void {
-  const history = getHistory().filter(h => h.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getHistory().filter(h => h.id !== id)));
+  } catch {
+    // abaikan
+  }
 }
 
 export function clearHistory(): void {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('waris-islam-history');
+  } catch {
+    // abaikan
+  }
+}
+
+export function getOpinions(): Opinions {
+  try {
+    const raw = localStorage.getItem(OPINIONS_KEY);
+    return raw ? { ...DEFAULT_OPINIONS, ...JSON.parse(raw) } : DEFAULT_OPINIONS;
+  } catch {
+    return DEFAULT_OPINIONS;
+  }
+}
+
+export function saveOpinions(o: Opinions): void {
+  try {
+    localStorage.setItem(OPINIONS_KEY, JSON.stringify(o));
+  } catch {
+    // abaikan
+  }
 }

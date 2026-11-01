@@ -5,18 +5,20 @@
 
 Kalkulator waris (faraidh) Islam sesuai syariat — hitung pembagian harta warisan berdasarkan Al-Quran dan fiqih Islam. Gratis, tanpa login, data tersimpan lokal.
 
-**Live:** https://wharis.pages.dev
+**Live:** https://wharis.web.id
 
 ---
 
 ## Fitur
 
-- ⚖️ **Faraidh Calculator** — Hitung pembagian waris sesuai syariat Islam
-- 👨‍👩‍👧 **Ahli Waris Lengkap** — Suami/istri, anak laki/perempuan, orang tua, saudara
-- 📋 **Rincian Lengkap** — Tampilkan bagian (ahlul furudh), ashobah, dll
-- 🖨️ **Export** — Cetak/simpan hasil perhitungan
-- 📱 **Mobile First** — Dioptimalkan untuk HP
-- 🌐 **Offline** — Semua kalkulasi di browser
+- ⚖️ **Mesin faraidh pecahan eksak** — asal masalah, 'aul, radd, dan tashih; rupiah dibagi dengan pembulatan sisa terbesar sehingga totalnya pas
+- 👨‍👩‍👧 **23 jenis ahli waris** — pasangan, anak, cucu, ayah, ibu, kakek, nenek (dari ibu/ayah), saudara kandung/seayah/seibu, keponakan, paman, sepupu
+- 📚 **Kasus khusus** — Umariyatain, Musytarakah, Akdariyah, kakek bersama saudara (muqasamah & mu'addah ala Zaid bin Tsabit), takmilatu ats-tsulutsain, ashabah ma'al ghair
+- 🧭 **Pilihan pendapat** — kakek vs saudara (jumhur/Hanafi), Musytarakah (Syafi'i-Maliki/Hanafi-Hanbali), radd ke pasangan
+- 🧾 **Urutan potongan** — biaya jenazah → hutang → wasiat (maks. 1/3, otomatis dibatasi) + opsi harta bersama (KHI Pasal 96)
+- 📖 **Dalil & langkah hitung** di setiap hasil, plus panduan termasuk perbedaan dengan KHI
+- ✅ **47 kasus uji** dari contoh baku kitab faraidh (`npm test`)
+- 🖨️ **Export** PDF/JPG/teks · 📱 mobile first · 🌐 offline, data tetap di perangkat
 
 ---
 

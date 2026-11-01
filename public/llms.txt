@@ -2,7 +2,7 @@
 
 > Kalkulator dan panduan pembagian waris (faraidh) sesuai syariat Islam berdasarkan Al-Quran dan Hadits shahih.
 
-WHARIS membantu umat Muslim menghitung pembagian harta waris secara otomatis sesuai hukum faraidh, dilengkapi dalil dari Al-Quran (QS. An-Nisa: 11, 12, 176) dan hadits shahih. Aplikasi mencakup perhitungan ashabul furudh, asabah, hijab, aul, dan radd.
+WHARIS membantu umat Muslim menghitung pembagian harta waris secara otomatis sesuai hukum faraidh, dilengkapi dalil dari Al-Quran (QS. An-Nisa: 11, 12, 176) dan hadits shahih. Aplikasi mencakup 23 jenis ahli waris (sampai sepupu), hijab, 'aul, radd, tashih, kasus Umariyatain, Musytarakah, Akdariyah, serta kakek bersama saudara (pendapat Zaid bin Tsabit atau Abu Hanifah). Hitungan memakai pecahan eksak dan diuji dengan kasus baku kitab faraidh.
 
 ## Pages
 

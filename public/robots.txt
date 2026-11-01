@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://wharis.lovable.app/sitemap.xml
+Sitemap: https://wharis.web.id/sitemap.xml

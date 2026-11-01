@@ -7,7 +7,7 @@ interface SEOProps {
   jsonLd?: object;
 }
 
-const BASE_URL = 'https://wharis.lovable.app';
+const BASE_URL = 'https://wharis.web.id';
 
 export default function SEO({ title, description, path, jsonLd }: SEOProps) {
   const url = `${BASE_URL}${path}`;

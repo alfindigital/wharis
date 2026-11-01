@@ -1,149 +1,158 @@
-import { useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { Plus, Minus, RotateCcw, FileDown, Image, Copy, Wallet, Users, Calculator, BookOpen, AlertTriangle, RefreshCw, X, ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
+import {
+  Plus, Minus, RotateCcw, FileDown, Image, Copy, Wallet, Users, Calculator, BookOpen, X,
+  ChevronDown, ChevronUp, HelpCircle, Scale, BadgeCheck,
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import PageShell from '@/components/PageShell';
 import SEO from '@/components/SEO';
+import MoneyInput from '@/components/MoneyInput';
+import ResultView, { buildResultText, OpinionNote } from '@/components/ResultView';
 import {
-  calculateInheritance,
-  formatCurrency,
-  HEIR_CATEGORIES,
-  HEIR_LABELS,
-  HeirInput,
-  HeirType,
-  CalculationResult,
+  calculateInheritance, computeEstate, formatCurrency, HEIR_CATEGORIES, HEIR_DEF,
+  HeirType, CalculationResult, Opinions, DEFAULT_OPINIONS,
 } from '@/lib/inheritance';
-import { saveCalculation } from '@/lib/storage';
+import { saveCalculation, getOpinions, saveOpinions } from '@/lib/storage';
 import { cn } from '@/lib/utils';
 
+const OPINION_FIELDS: {
+  key: keyof Opinions;
+  title: string;
+  options: { value: string; label: string; desc: string }[];
+}[] = [
+  {
+    key: 'kakekSaudara',
+    title: 'Kakek bersama saudara kandung/seayah',
+    options: [
+      { value: 'jumhur', label: 'Berbagi (jumhur)', desc: "Zaid bin Tsabit; Syafi'i, Maliki, Hanbali. Kakek ambil yang terbaik: muqasamah, 1/3, atau 1/6." },
+      { value: 'hanafi', label: 'Kakek menghalangi saudara', desc: 'Abu Bakar, Ibnu Abbas; Abu Hanifah. Kakek seperti ayah.' },
+    ],
+  },
+  {
+    key: 'musytarakah',
+    title: 'Kasus Musytarakah (suami, ibu, 2+ saudara seibu, saudara kandung)',
+    options: [
+      { value: 'berbagi', label: 'Saudara kandung ikut berbagi 1/3', desc: "Keputusan Umar; Syafi'i, Maliki." },
+      { value: 'tidak', label: 'Saudara kandung tidak dapat', desc: 'Ali; Hanafi, Hanbali.' },
+    ],
+  },
+  {
+    key: 'raddPasangan',
+    title: 'Sisa harta bila ahli waris hanya suami/istri',
+    options: [
+      { value: 'ya', label: 'Dikembalikan ke pasangan', desc: "Fatwa muta'akhkhirin; praktik KHI." },
+      { value: 'tidak', label: 'Ke dzawil arham / baitul mal', desc: 'Pendapat klasik jumhur.' },
+    ],
+  },
+];
 
 export default function Index() {
   const { toast } = useToast();
   const resultRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
-  const [totalHarta, setTotalHarta] = useState('');
-  const [hutang, setHutang] = useState('');
-  const [wasiat, setWasiat] = useState('');
-  const [selectedHeirs, setSelectedHeirs] = useState<Map<HeirType, number>>(new Map());
+  const [harta, setHarta] = useState(0);
+  const [hartaBersama, setHartaBersama] = useState(0);
+  const [biayaJenazah, setBiayaJenazah] = useState(0);
+  const [hutang, setHutang] = useState(0);
+  const [wasiat, setWasiat] = useState(0);
+  const [selected, setSelected] = useState<Map<HeirType, number>>(new Map());
+  const [opinions, setOpinions] = useState<Opinions>(getOpinions);
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [showMore, setShowMore] = useState(false);
+  const [showOpinions, setShowOpinions] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportingJpg, setExportingJpg] = useState(false);
 
-  const PRIMARY_LABELS = ['Pasangan', 'Anak', 'Orang Tua'];
-  const primaryCats = HEIR_CATEGORIES.filter(c => PRIMARY_LABELS.includes(c.label));
-  const secondaryCats = HEIR_CATEGORIES.filter(c => !PRIMARY_LABELS.includes(c.label));
-  const hasSecondaryActive = secondaryCats.some(c => c.heirs.some(h => selectedHeirs.has(h)));
-  const totalPeople = Array.from(selectedHeirs.values()).reduce((a, b) => a + b, 0);
+  useEffect(() => saveOpinions(opinions), [opinions]);
 
-
-
-
-  const netHarta = Math.max(0, (Number(totalHarta) || 0) - (Number(hutang) || 0) - (Number(wasiat) || 0));
+  const adaPasangan = selected.has('suami') || selected.has('istri');
+  const { estate } = computeEstate({ harta, hartaBersama: adaPasangan ? hartaBersama : 0, biayaJenazah, hutang, wasiat }, adaPasangan);
+  const primaryCats = HEIR_CATEGORIES.filter(c => c.primary);
+  const secondaryCats = HEIR_CATEGORIES.filter(c => !c.primary);
+  const hasSecondaryActive = secondaryCats.some(c => c.heirs.some(h => selected.has(h)));
+  const totalPeople = Array.from(selected.values()).reduce((a, b) => a + b, 0);
 
   const toggleHeir = (type: HeirType) => {
-    const next = new Map(selectedHeirs);
-    if (next.has(type)) {
-      next.delete(type);
-    } else {
+    const next = new Map(selected);
+    if (next.has(type)) next.delete(type);
+    else {
       next.set(type, 1);
+      // Pewaris hanya punya salah satu: suami (pewaris perempuan) atau istri (pewaris laki-laki).
+      if (type === 'suami') next.delete('istri');
+      if (type === 'istri') next.delete('suami');
     }
-    setSelectedHeirs(next);
+    setSelected(next);
   };
 
-  const updateHeirCount = (type: HeirType, delta: number) => {
-    const next = new Map(selectedHeirs);
-    const current = next.get(type) || 1;
-    const newVal = Math.max(1, Math.min(20, current + delta));
-    next.set(type, newVal);
-    setSelectedHeirs(next);
+  const updateCount = (type: HeirType, delta: number) => {
+    const next = new Map(selected);
+    const v = Math.max(1, Math.min(HEIR_DEF[type].max, (next.get(type) || 1) + delta));
+    next.set(type, v);
+    setSelected(next);
   };
 
   const handleCalculate = () => {
-    const heirs: HeirInput[] = Array.from(selectedHeirs.entries()).map(([type, count]) => ({
-      type,
-      count,
-    }));
     const res = calculateInheritance({
-      totalHarta: Number(totalHarta) || 0,
-      hutang: Number(hutang) || 0,
-      wasiat: Number(wasiat) || 0,
-      heirs,
+      harta,
+      hartaBersama: adaPasangan ? hartaBersama : 0,
+      biayaJenazah,
+      hutang,
+      wasiat,
+      heirs: Object.fromEntries(selected),
+      opinions,
     });
+    if (res.errors.length) {
+      toast({ title: 'Periksa lagi', description: res.errors.join(' '), variant: 'destructive' });
+      return;
+    }
     setResult(res);
     saveCalculation(res);
-    setTimeout(() => {
-      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   };
 
   const handleReset = () => {
-    setTotalHarta('');
-    setHutang('');
-    setWasiat('');
-    setSelectedHeirs(new Map());
+    setHarta(0);
+    setHartaBersama(0);
+    setBiayaJenazah(0);
+    setHutang(0);
+    setWasiat(0);
+    setSelected(new Map());
     setResult(null);
-    setTimeout(() => {
-      topRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  };
-
-  const buildResultText = (res: CalculationResult) => {
-    let text = `HASIL PERHITUNGAN WARIS\n`;
-    text += `${new Date(res.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}\n\n`;
-    text += `Harta Bersih: ${formatCurrency(res.netHarta)}\n`;
-    if (res.isAul) text += `Aul (penyesuaian bagian)\n`;
-    if (res.isRadd) text += `Radd (pengembalian sisa)\n`;
-    text += `\n--- Pembagian ---\n`;
-    res.results.filter(r => !r.blocked).forEach(r => {
-      text += `\n${r.label} (${r.count} orang)\n`;
-      text += `   Bagian: ${r.fraction} (${r.percentage.toFixed(1)}%)\n`;
-      text += `   Total: ${formatCurrency(r.amount)}\n`;
-      if (r.count > 1) text += `   Per orang: ${formatCurrency(r.amountPerPerson)}\n`;
-      text += `   Dalil: ${r.dalil}\n`;
-    });
-    const blocked = res.results.filter(r => r.blocked);
-    if (blocked.length > 0) {
-      text += `\n--- Terhijab ---\n`;
-      blocked.forEach(r => {
-        text += `(terhijab) ${r.label}: ${r.blockReason}\n`;
-      });
-    }
-    if (res.sisaHarta > 0) {
-      text += `\nSisa Harta: ${formatCurrency(res.sisaHarta)} (Baitul Mal)\n`;
-    }
-    text += `\n— WHARIS App`;
-    return text;
+    setTimeout(() => topRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
   };
 
   const handleCopyText = async () => {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(buildResultText(result));
-      toast({ title: 'Berhasil', description: 'Hasil perhitungan disalin ke clipboard.' });
+      toast({ title: 'Tersalin', description: 'Hasil perhitungan disalin.' });
     } catch {
       toast({ title: 'Gagal', description: 'Tidak dapat menyalin teks.', variant: 'destructive' });
     }
+  };
+
+  const capture = async () => {
+    const html2canvas = (await import('html2canvas')).default;
+    const bg = getComputedStyle(document.body).backgroundColor || '#ffffff';
+    return html2canvas(resultRef.current!, { backgroundColor: bg, scale: 2 });
   };
 
   const handleSaveImage = async () => {
     if (!resultRef.current || exportingJpg) return;
     setExportingJpg(true);
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(resultRef.current, { backgroundColor: '#ffffff', scale: 2 });
+      const canvas = await capture();
       const link = document.createElement('a');
       link.download = `waris-${Date.now()}.jpg`;
       link.href = canvas.toDataURL('image/jpeg', 0.9);
       link.click();
-      toast({ title: 'Berhasil', description: 'Gambar tersimpan.' });
     } catch {
       toast({ title: 'Gagal', description: 'Tidak dapat menyimpan gambar.', variant: 'destructive' });
     } finally {
@@ -155,16 +164,23 @@ export default function Index() {
     if (!resultRef.current || exportingPdf) return;
     setExportingPdf(true);
     try {
-      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await capture();
       const { jsPDF } = await import('jspdf');
-      const canvas = await html2canvas(resultRef.current, { backgroundColor: '#ffffff', scale: 2 });
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const imgWidth = 190;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
       const pdf = new jsPDF('p', 'mm', 'a4');
-      pdf.addImage(imgData, 'JPEG', 10, 10, imgWidth, imgHeight);
+      const pageW = 190;
+      const pageH = 277;
+      const pxPerMm = canvas.width / pageW;
+      const sliceH = Math.floor(pageH * pxPerMm);
+      // Potong per halaman A4 supaya hasil panjang tidak terpotong.
+      for (let y = 0, page = 0; y < canvas.height; y += sliceH, page++) {
+        const part = document.createElement('canvas');
+        part.width = canvas.width;
+        part.height = Math.min(sliceH, canvas.height - y);
+        part.getContext('2d')!.drawImage(canvas, 0, y, canvas.width, part.height, 0, 0, canvas.width, part.height);
+        if (page > 0) pdf.addPage();
+        pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, pageW, part.height / pxPerMm);
+      }
       pdf.save(`waris-${Date.now()}.pdf`);
-      toast({ title: 'Berhasil', description: 'PDF tersimpan.' });
     } catch {
       toast({ title: 'Gagal', description: 'Tidak dapat membuat PDF.', variant: 'destructive' });
     } finally {
@@ -172,96 +188,86 @@ export default function Index() {
     }
   };
 
-  const canCalculate = (Number(totalHarta) > 0) && selectedHeirs.size > 0;
+  const canCalculate = harta + hartaBersama > 0 && selected.size > 0;
 
   return (
-    <PageShell title="WHARIS" headingSr="WHARIS — Kalkulator Waris Islam sesuai Syariat">
+    <PageShell title="WHARIS" headingSr="WHARIS — Kalkulator Waris Islam (Faraidh)">
       <SEO
-        title="WHARIS — Kalkulator Waris Islam sesuai Syariat"
-        description="Hitung pembagian waris (faraidh) otomatis sesuai Al-Quran & Hadits shahih. Masukkan harta, hutang, wasiat, dan ahli waris."
+        title="WHARIS — Kalkulator Waris Islam (Faraidh) Lengkap & Terperinci"
+        description="Hitung pembagian waris Islam sesuai Al-Qur'an, Sunnah, dan ijma': 23 jenis ahli waris, hijab, 'aul, radd, Umariyatain, Musytarakah, Akdariyah, kakek bersama saudara. Lengkap dengan dalil dan langkah hitung."
         path="/"
       />
       <div ref={topRef} />
 
-      {/* Section 1: Input Harta */}
+      <div className="mb-3 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
+        <BadgeCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Hitungan pecahan eksak dengan asal masalah, 'aul, radd, dan tashih. Diuji dengan 47 kasus baku kitab faraidh.
+          Tiap bagian disertai dalilnya. Semua data tetap di perangkatmu.
+        </p>
+      </div>
+
+      {/* Harta */}
       <Card>
         <CardContent className="p-4 space-y-3">
           <h2 className="font-brand text-base font-semibold flex items-center gap-2 text-foreground">
             <Wallet className="h-4 w-4 text-primary" /> Harta Peninggalan
           </h2>
           <div>
-            <Label htmlFor="harta" className="text-xs">Total Harta (Rp) *</Label>
-            <Input
-              id="harta"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              placeholder="0"
-              value={totalHarta}
-              onChange={e => setTotalHarta(e.target.value.replace(/^-/, ''))}
-              className="mt-1"
-            />
+            <Label htmlFor="harta" className="text-xs">Harta milik almarhum/almarhumah</Label>
+            <MoneyInput id="harta" value={harta} onChange={setHarta} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="hutang" className="text-xs">Hutang (Rp)</Label>
-              <Input
-                id="hutang"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                placeholder="0"
-                value={hutang}
-                onChange={e => setHutang(e.target.value.replace(/^-/, ''))}
-                className="mt-1"
-              />
-            </div>
+          {adaPasangan && (
             <div>
               <div className="flex items-center gap-1">
-                <Label htmlFor="wasiat" className="text-xs">Wasiat (Rp)</Label>
+                <Label htmlFor="hartaBersama" className="text-xs">Harta bersama dengan pasangan (opsional)</Label>
                 <Tooltip>
-                  <TooltipTrigger asChild>
-                    <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                  </TooltipTrigger>
+                  <TooltipTrigger asChild><HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" /></TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[260px] text-xs">
-                    <p className="font-semibold mb-1">Wasiat vs Hibah</p>
-                    <p className="mb-1"><strong>Wasiat</strong>: Pemberian yang berlaku setelah pewaris wafat, diambil dari harta peninggalan (maks. 1/3).</p>
-                    <p><strong>Hibah</strong>: Pemberian saat masih hidup, sudah berpindah kepemilikan.</p>
-                    <p className="mt-1 text-muted-foreground">Wasiat untuk ahli waris batal kecuali disetujui semua (HR. Abu Dawud).</p>
+                    Harta yang diperoleh bersama selama menikah (gono-gini). Separuhnya milik pasangan yang masih hidup dan tidak ikut diwariskan (KHI Pasal 96). Kosongkan bila harta sudah dipisah.
                   </TooltipContent>
                 </Tooltip>
               </div>
-              <Input
-                id="wasiat"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                placeholder="0"
-                value={wasiat}
-                onChange={e => setWasiat(e.target.value.replace(/^-/, ''))}
-                className="mt-1"
-              />
+              <MoneyInput id="hartaBersama" value={hartaBersama} onChange={setHartaBersama} />
+            </div>
+          )}
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <div className="flex h-4 items-center"><Label htmlFor="jenazah" className="text-xs">Biaya jenazah</Label></div>
+              <MoneyInput id="jenazah" value={biayaJenazah} onChange={setBiayaJenazah} />
+            </div>
+            <div>
+              <div className="flex h-4 items-center"><Label htmlFor="hutang" className="text-xs">Hutang</Label></div>
+              <MoneyInput id="hutang" value={hutang} onChange={setHutang} />
+            </div>
+            <div>
+              <div className="flex h-4 items-center gap-1">
+                <Label htmlFor="wasiat" className="text-xs">Wasiat</Label>
+                <Tooltip>
+                  <TooltipTrigger asChild><HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" /></TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[260px] text-xs">
+                    Wasiat paling banyak 1/3 harta setelah hutang, dan tidak untuk ahli waris kecuali disetujui ahli waris lain. Kelebihannya otomatis tidak dihitung.
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <MoneyInput id="wasiat" value={wasiat} onChange={setWasiat} />
             </div>
           </div>
-          {Number(totalHarta) > 0 && (
-            <p className="text-xs text-primary font-semibold">
-              Harta Bersih: {formatCurrency(netHarta)}
-            </p>
+          {harta + hartaBersama > 0 && (
+            <p className="text-xs text-primary font-semibold">Harta yang dibagi: {formatCurrency(estate.netHarta)}</p>
           )}
         </CardContent>
       </Card>
 
-      {/* Section 2: Ahli Waris — treemap proporsional */}
+      {/* Ahli waris */}
       <Card className="mt-3">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-brand text-base font-semibold flex items-center gap-2 text-foreground">
-              <Users className="h-4 w-4 text-primary" /> Ahli Waris
+              <Users className="h-4 w-4 text-primary" /> Ahli Waris yang Masih Hidup
             </h2>
-            {selectedHeirs.size > 0 && (
-              <span className="text-[11px] text-muted-foreground">
-                {selectedHeirs.size} jenis · {totalPeople} orang
-              </span>
+            {selected.size > 0 && (
+              <span className="text-[11px] text-muted-foreground">{selected.size} jenis · {totalPeople} orang</span>
             )}
           </div>
 
@@ -270,63 +276,65 @@ export default function Index() {
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">{cat.label}</p>
               <div className="flex flex-wrap gap-1.5">
                 {cat.heirs.map(type => {
-                  const active = selectedHeirs.has(type);
-                  const count = selectedHeirs.get(type) || 0;
+                  const def = HEIR_DEF[type];
+                  const active = selected.has(type);
+                  const count = selected.get(type) || 0;
+                  if (!active) {
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => toggleHeir(type)}
+                        title={def.hint}
+                        aria-label={`Tambah ${def.label} (${def.hint})`}
+                        className="rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 text-left"
+                        style={{ flexGrow: 0.6, flexBasis: '120px', minHeight: 44 }}
+                      >
+                        {def.label}
+                      </button>
+                    );
+                  }
                   return (
-                    <button
+                    <div
                       key={type}
-                      type="button"
-                      onClick={() => !active && toggleHeir(type)}
-                      aria-pressed={active}
-                      aria-label={`${HEIR_LABELS[type]}${active ? `, ${count} orang, aktif` : ', non-aktif'}`}
-                      className={cn(
-                        'relative flex items-center justify-center rounded-lg text-xs font-medium border transition-all duration-200 px-3 py-2.5',
-                        active
-                          ? 'bg-primary text-primary-foreground border-primary shadow-sm cursor-default'
-                          : 'bg-card text-foreground border-border hover:border-primary/50 cursor-pointer'
-                      )}
-                      style={{
-                        flexGrow: active ? 1 + count * 0.4 : 0.6,
-                        flexBasis: active ? '120px' : '90px',
-                        minHeight: active ? 64 : 44,
-                      }}
+                      className="relative flex items-center gap-2 rounded-lg border border-primary bg-primary px-2 py-2 text-primary-foreground shadow-sm"
+                      style={{ flexGrow: 1 + count * 0.3, flexBasis: '150px', minHeight: 60 }}
                     >
-                      {active ? (
-                        <div className="flex items-center gap-2 w-full">
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); updateHeirCount(type, -1); }}
-                            disabled={count <= 1}
-                            aria-label={`Kurangi jumlah ${HEIR_LABELS[type]}`}
-                            className="h-6 w-6 rounded-md bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center shrink-0"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </button>
-                          <div className="flex-1 min-w-0 text-center">
-                            <p className="truncate text-[11px] leading-tight opacity-90">{HEIR_LABELS[type]}</p>
-                            <p className="font-bold text-base leading-tight">{count}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); updateHeirCount(type, 1); }}
-                            aria-label={`Tambah jumlah ${HEIR_LABELS[type]}`}
-                            className="h-6 w-6 rounded-md bg-primary-foreground/15 hover:bg-primary-foreground/25 flex items-center justify-center shrink-0"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); toggleHeir(type); }}
-                            aria-label={`Hapus ${HEIR_LABELS[type]}`}
-                            className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-background text-foreground border border-border shadow flex items-center justify-center hover:bg-destructive hover:text-destructive-foreground hover:border-destructive"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="truncate">{HEIR_LABELS[type]}</span>
+                      {def.max > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => updateCount(type, -1)}
+                          disabled={count <= 1}
+                          aria-label={`Kurangi ${def.label}`}
+                          className="h-7 w-7 rounded-md bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40 flex items-center justify-center shrink-0"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
                       )}
-                    </button>
+                      <div className="flex-1 min-w-0 text-center">
+                        <p className="text-[11px] leading-tight opacity-90">{def.label}</p>
+                        <p className="font-bold text-base leading-tight tabular-nums">{count}</p>
+                      </div>
+                      {def.max > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => updateCount(type, 1)}
+                          disabled={count >= def.max}
+                          aria-label={`Tambah ${def.label}`}
+                          className="h-7 w-7 rounded-md bg-primary-foreground/15 hover:bg-primary-foreground/25 disabled:opacity-40 flex items-center justify-center shrink-0"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleHeir(type)}
+                        aria-label={`Hapus ${def.label}`}
+                        className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-background text-foreground border border-border shadow flex items-center justify-center hover:bg-destructive hover:text-destructive-foreground"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -339,101 +347,89 @@ export default function Index() {
               onClick={() => setShowMore(v => !v)}
               className="w-full text-xs text-muted-foreground hover:text-primary flex items-center justify-center gap-1 py-1.5 border-t border-border/60 mt-2"
             >
-              {showMore ? <><ChevronUp className="h-3 w-3" /> Sembunyikan lainnya</> : <><ChevronDown className="h-3 w-3" /> Tampilkan lainnya (Kakek/Nenek, Saudara, Cucu)</>}
+              {showMore
+                ? <><ChevronUp className="h-3 w-3" /> Sembunyikan kerabat lain</>
+                : <><ChevronDown className="h-3 w-3" /> Kerabat lain: cucu, kakek/nenek, saudara, keponakan, paman, sepupu</>}
             </button>
+          )}
+          <p className="text-[11px] text-muted-foreground">
+            Pilih semua kerabat yang masih hidup saat pewaris wafat, termasuk yang menurutmu terhalang. Aplikasi akan menentukan siapa yang mendapat bagian.
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Pendapat fiqih */}
+      <Card className="mt-3">
+        <CardContent className="p-4">
+          <button type="button" onClick={() => setShowOpinions(v => !v)} className="w-full flex items-center justify-between text-left">
+            <span className="font-brand text-base font-semibold flex items-center gap-2 text-foreground">
+              <Scale className="h-4 w-4 text-primary" /> Pendapat Fiqih
+            </span>
+            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+              {JSON.stringify(opinions) === JSON.stringify(DEFAULT_OPINIONS) ? 'Bawaan jumhur' : 'Diubah'}
+              {showOpinions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </span>
+          </button>
+          {showOpinions && (
+            <div className="mt-3 space-y-4">
+              <OpinionNote />
+              {OPINION_FIELDS.map(f => (
+                <div key={f.key}>
+                  <p className="text-xs font-semibold mb-2">{f.title}</p>
+                  <RadioGroup
+                    value={opinions[f.key]}
+                    onValueChange={v => setOpinions(o => ({ ...o, [f.key]: v }))}
+                    className="gap-2"
+                  >
+                    {f.options.map(o => (
+                      <Label
+                        key={o.value}
+                        htmlFor={`${f.key}-${o.value}`}
+                        className={cn('flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer font-normal', opinions[f.key] === o.value && 'border-primary bg-primary/5')}
+                      >
+                        <RadioGroupItem id={`${f.key}-${o.value}`} value={o.value} className="mt-0.5" />
+                        <span>
+                          <span className="block text-xs font-medium">{o.label}</span>
+                          <span className="block text-[11px] text-muted-foreground">{o.desc}</span>
+                        </span>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </div>
+              ))}
+              <Button variant="ghost" size="sm" className="text-xs" onClick={() => setOpinions(DEFAULT_OPINIONS)}>
+                Kembalikan ke bawaan
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Sticky CTA */}
+      {/* CTA */}
       <div className="sticky bottom-20 z-40 mt-3">
-        <Card className={cn("border-primary/40 shadow-xl backdrop-blur-md", canCalculate ? "bg-primary/15" : "bg-muted/80")}>
+        <Card className={cn('border-primary/40 shadow-xl backdrop-blur-md', canCalculate ? 'bg-primary/15' : 'bg-muted/80')}>
           <CardContent className="p-3 space-y-2">
             <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Harta Bersih</span>
-              <span className="font-semibold text-primary">{formatCurrency(netHarta)}</span>
-            </div>
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Ahli Waris</span>
-              <span className="font-semibold">{selectedHeirs.size} dipilih</span>
+              <span className="text-muted-foreground">Harta yang dibagi</span>
+              <span className="font-semibold text-primary tabular-nums">{formatCurrency(estate.netHarta)}</span>
             </div>
             <Button className="w-full font-semibold" disabled={!canCalculate} onClick={handleCalculate}>
-              <Calculator className="h-4 w-4 mr-2" /> Hitung Pembagian
+              <Calculator className="h-4 w-4 mr-2" />
+              {canCalculate ? `Hitung Pembagian · ${totalPeople} ahli waris` : 'Isi harta dan pilih ahli waris'}
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Results */}
       {result && (
-        <div ref={resultRef} className="mt-4 space-y-3">
+        <div className="mt-4 space-y-3">
           <Separator />
-          <h2 className="font-brand text-lg font-semibold flex items-center gap-2 text-foreground">
-            <BookOpen className="h-4 w-4 text-primary" /> Hasil Pembagian
-          </h2>
-
-          {/* Info badges */}
-          <div className="flex gap-2 flex-wrap">
-            <Badge variant="secondary">
-              Harta Bersih: {formatCurrency(result.netHarta)}
-            </Badge>
-            {result.isAul && (
-              <Badge className="bg-primary/10 text-primary border-primary/20 gap-1"><AlertTriangle className="h-3 w-3" /> Aul</Badge>
-            )}
-            {result.isRadd && (
-              <Badge className="bg-primary/10 text-primary border-primary/20 gap-1"><RefreshCw className="h-3 w-3" /> Radd</Badge>
-            )}
+          <div ref={resultRef} className="space-y-3 bg-background pt-1">
+            <h2 className="font-brand text-lg font-semibold flex items-center gap-2 text-foreground">
+              <BookOpen className="h-4 w-4 text-primary" /> Hasil Pembagian
+            </h2>
+            <ResultView result={result} />
           </div>
-
-          {/* Heir results */}
-          {result.results.filter(r => !r.blocked).map(r => (
-            <Card key={r.type}>
-              <CardContent className="p-4">
-                <div className="flex justify-between items-start mb-1">
-                  <div>
-                    <p className="font-semibold text-sm">{r.label}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {r.count} orang · {r.fraction} ({r.percentage.toFixed(1)}%)
-                    </p>
-                  </div>
-                  <p className="font-bold text-primary text-sm">{formatCurrency(r.amount)}</p>
-                </div>
-                {r.count > 1 && (
-                  <p className="text-xs text-muted-foreground">
-                    Per orang: {formatCurrency(r.amountPerPerson)}
-                  </p>
-                )}
-                <Separator className="my-2" />
-                <p className="text-[11px] text-muted-foreground italic leading-relaxed">{r.dalil}</p>
-              </CardContent>
-            </Card>
-          ))}
-
-          {/* Blocked heirs */}
-          {result.results.filter(r => r.blocked).length > 0 && (
-            <div>
-              <p className="text-xs font-semibold text-muted-foreground mb-2">Terhijab</p>
-              {result.results.filter(r => r.blocked).map(r => (
-                <Card key={r.type} className="mb-2 opacity-60">
-                  <CardContent className="p-3">
-                    <p className="text-sm font-medium">{r.label}</p>
-                    <p className="text-xs text-destructive">{r.blockReason}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {result.sisaHarta > 0 && (
-            <Card className="border-primary/20">
-              <CardContent className="p-4">
-                <p className="text-sm font-semibold">Sisa: {formatCurrency(result.sisaHarta)}</p>
-                <p className="text-xs text-muted-foreground">Diserahkan ke Baitul Mal</p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Export buttons */}
           <div className="grid grid-cols-3 gap-2">
             <Button variant="outline" size="sm" onClick={handleExportPDF} disabled={exportingPdf}>
               <FileDown className="h-4 w-4 mr-1" /> {exportingPdf ? '…' : 'PDF'}
@@ -445,16 +441,12 @@ export default function Index() {
               <Copy className="h-4 w-4 mr-1" /> Salin
             </Button>
           </div>
-
           <Button variant="outline" className="w-full" onClick={handleReset}>
             <RotateCcw className="h-4 w-4 mr-1" /> Hitung Ulang
           </Button>
         </div>
       )}
 
-
-
-      {/* Bottom spacer for nav */}
       <div className="h-4" />
     </PageShell>
   );
