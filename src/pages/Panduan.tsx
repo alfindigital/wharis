@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import PageShell from '@/components/PageShell';
 import SEO from '@/components/SEO';
+import { Cited } from '@/lib/citations';
 
 
 const guides = [
@@ -74,7 +75,7 @@ const guides = [
       { heir: 'Kakek', share: 'Terhalang oleh ayah', dalil: 'Ijma\' ulama' },
       { heir: 'Nenek dari ibu', share: 'Terhalang oleh ibu', dalil: 'Ijma\' ulama' },
       { heir: 'Nenek dari ayah', share: 'Terhalang oleh ibu dan oleh ayah (jumhur)', dalil: 'Pendapat Hanafi, Maliki, Syafi\'i' },
-      { heir: 'Cucu dari anak laki-laki', share: 'Terhalang oleh anak laki-laki. Cucu perempuan juga terhalang oleh dua anak perempuan, kecuali ada cucu laki-laki yang menariknya.', dalil: 'HR. Al-Bukhari no. 6732, 6736' },
+      { heir: 'Cucu dari anak laki-laki', share: 'Terhalang oleh anak laki-laki. Cucu perempuan juga terhalang oleh dua anak perempuan, kecuali ada cucu laki-laki yang menariknya.', dalil: 'HR. Al-Bukhari no. 6732 dan Al-Bukhari no. 6736' },
       { heir: 'Saudara seibu', share: 'Terhalang oleh anak/cucu (laki-laki maupun perempuan), ayah, atau kakek', dalil: 'QS. An-Nisa: 12 (kalalah)' },
       { heir: 'Saudara kandung', share: 'Terhalang oleh anak laki-laki, cucu laki-laki, atau ayah. Tidak terhalang oleh anak perempuan.', dalil: 'QS. An-Nisa: 176; ijma\'' },
       { heir: 'Saudara seayah', share: 'Terhalang seperti saudara kandung, ditambah oleh saudara laki-laki kandung dan saudari kandung yang menjadi ashabah ma\'al ghair. Saudari seayah juga terhalang oleh dua saudari kandung kecuali ada saudara laki-laki seayah.', dalil: 'Ijma\' ulama' },
@@ -166,7 +167,7 @@ export default function Panduan() {
                   <div key={i} className="bg-muted/50 rounded-lg p-3">
                     <p className="text-sm font-medium">{item.heir}</p>
                     <p className="text-xs text-muted-foreground">{item.share}</p>
-                    <p className="text-[11px] text-muted-foreground mt-1 italic">{item.dalil}</p>
+                    <p className="text-[11px] text-muted-foreground mt-1 italic"><Cited text={item.dalil} /></p>
                   </div>
                 ))}
               </div>

@@ -17,8 +17,9 @@ Kalkulator waris (faraidh) Islam sesuai syariat — hitung pembagian harta waris
 - 🧭 **Pilihan pendapat** — kakek vs saudara (jumhur/Hanafi), Musytarakah (Syafi'i-Maliki/Hanafi-Hanbali), radd ke pasangan
 - 🧾 **Urutan potongan** — biaya jenazah → hutang → wasiat (maks. 1/3, otomatis dibatasi) + opsi harta bersama (KHI Pasal 96)
 - 📖 **Dalil & langkah hitung** di setiap hasil, plus panduan termasuk perbedaan dengan KHI
-- ✅ **47 kasus uji** dari contoh baku kitab faraidh (`npm test`)
-- 🖨️ **Export** PDF/JPG/teks · 📱 mobile first · 🌐 offline, data tetap di perangkat
+- ✅ **Kasus uji** dari contoh baku kitab faraidh (`npm test`); jumlahnya tampil otomatis di aplikasi
+- 🔗 **Dalil bisa diklik**: nomor hadits ke sunnah.com, ayat ke quran.com
+- 🖨️ **Export** PDF/JPG/teks · 📱 mobile first · 🔒 tanpa server: hitungan di browser, data tetap di perangkat
 
 ---
 

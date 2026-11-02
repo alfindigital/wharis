@@ -202,8 +202,8 @@ export default function Index() {
       <div className="mb-3 flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
         <BadgeCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-muted-foreground">
-          Hitungan pecahan eksak dengan asal masalah, 'aul, radd, dan tashih. Diuji dengan 47 kasus baku kitab faraidh.
-          Tiap bagian disertai dalilnya. Semua data tetap di perangkatmu.
+          Hitungan pecahan eksak dengan asal masalah, 'aul, radd, dan tashih. Diuji dengan {__TEST_CASES__} kasus baku kitab faraidh.
+          Tiap bagian disertai dalil yang bisa diklik ke sumbernya. Semua data tetap di perangkatmu.
         </p>
       </div>
 

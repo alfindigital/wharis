@@ -6,7 +6,6 @@ import { Switch } from '@/components/ui/switch';
 import { Download, Trash2, Info, Moon, Mail } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import SEO from '@/components/SEO';
-import CacheStatusCard from '@/components/CacheStatusCard';
 import { Label } from '@/components/ui/label';
 import { clearHistory, getHistory } from '@/lib/storage';
 import { useToast } from '@/hooks/use-toast';
@@ -121,11 +120,6 @@ export default function Pengaturan() {
         </Card>
         </section>
 
-        <section aria-labelledby="setting-cache">
-          <h2 id="setting-cache" className="sr-only">Cache & Service Worker</h2>
-          <CacheStatusCard />
-        </section>
-
         <Separator />
 
         <section aria-labelledby="setting-about">
@@ -137,12 +131,12 @@ export default function Pengaturan() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground space-y-1">
-            <p><strong className="font-brand text-foreground text-sm">WHARIS</strong> <span className="text-[10px]">v1.0</span></p>
+            <p><strong className="font-brand text-foreground text-sm">WHARIS</strong> <span className="text-[10px]">v2.0</span></p>
             <p>Kalkulator & panduan pembagian waris sesuai syariat Islam berdasarkan Al-Quran dan Hadits.</p>
             <p className="pt-2">Referensi utama:</p>
             <ul className="list-disc list-inside space-y-0.5">
               <li>QS. An-Nisa: 11, 12, 176</li>
-              <li>Hadits-hadits shahih tentang waris</li>
+              <li>Hadits shahih (nomor mengikuti sunnah.com)</li>
               <li>Ijma' ulama tentang hukum waris</li>
             </ul>
             <p className="pt-2 text-[10px]">

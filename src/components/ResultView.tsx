@@ -7,6 +7,7 @@ import {
 } from '@/lib/inheritance';
 import { show, isZero } from '@/lib/fraction';
 import { cn } from '@/lib/utils';
+import { Cited } from '@/lib/citations';
 
 const pct = (n: number) => `${n.toLocaleString('id-ID', { maximumFractionDigits: 2 })}%`;
 
@@ -79,7 +80,7 @@ function HeirCard({ r }: { r: HeirResult }) {
             <Separator className="my-2" />
             <ul className="space-y-1">
               {r.dalil.map(d => (
-                <li key={d} className="text-[11px] text-muted-foreground leading-relaxed">{d}</li>
+                <li key={d} className="text-[11px] text-muted-foreground leading-relaxed"><Cited text={d} /></li>
               ))}
             </ul>
           </>
