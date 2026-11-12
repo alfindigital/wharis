@@ -54,7 +54,11 @@ export default function Pengaturan() {
   };
 
   const handleClear = () => {
-    clearHistory();
+    if (!clearHistory()) {
+      setHistoryCount(getHistory().length);
+      toast({ variant: 'destructive', title: 'Riwayat gagal dihapus', description: 'Periksa izin penyimpanan browser, lalu coba lagi.' });
+      return;
+    }
     setHistoryCount(0);
     toast({ title: 'Berhasil', description: 'Semua riwayat perhitungan telah dihapus.' });
   };
@@ -113,7 +117,7 @@ export default function Pengaturan() {
             <p className="text-xs text-muted-foreground mb-1">
               {historyCount} perhitungan tersimpan di perangkat ini.
             </p>
-            <Button variant="destructive" size="sm" className="mt-2" onClick={handleClear} disabled={historyCount === 0}>
+            <Button variant="destructive" size="sm" className="mt-2" onClick={handleClear}>
               Hapus Semua Riwayat
             </Button>
           </CardContent>

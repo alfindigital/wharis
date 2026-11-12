@@ -2,6 +2,7 @@ import { CalculationResult, DEFAULT_OPINIONS, Opinions } from './inheritance';
 
 // v2: format hasil berubah (pecahan eksak, rincian harta). Riwayat v1 tidak dibaca lagi.
 const STORAGE_KEY = 'wharis-history-v2';
+const LEGACY_STORAGE_KEY = 'waris-islam-history';
 const OPINIONS_KEY = 'wharis-opinions';
 
 export function getHistory(): CalculationResult[] {
@@ -32,12 +33,13 @@ export function deleteCalculation(id: string): void {
   }
 }
 
-export function clearHistory(): void {
+export function clearHistory(): boolean {
   try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('waris-islam-history');
+    return true;
   } catch {
-    // abaikan
+    return false;
   }
 }
 
