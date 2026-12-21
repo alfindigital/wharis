@@ -30,14 +30,16 @@ git clone https://github.com/alfindigital/wharis.git
 cd wharis
 npm install
 npm run dev
-npm run build
+npm run build   # astro build + scripts/check-build.mjs
 ```
+
+Deploy (akun Cloudflare utama): `npm test && npm run build && npx wrangler@4 pages deploy dist --project-name wharis-web-id --branch main --commit-dirty=true`.
 
 ---
 
 ## Stack
 
-- React 18 + Vite + TypeScript
+- Astro (output statis) + React 18 island + TypeScript. Tiap halaman (`/`, `/panduan`, `/riwayat`, `/pengaturan`) di-render jadi HTML saat build, lalu kalkulator React hidup di browser (`client:load`). Halaman Astro di `src/pages/*.astro`, komponen React di `src/views/`.
 - Tailwind CSS + shadcn/ui
 
 ---

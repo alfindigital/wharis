@@ -33,3 +33,6 @@ secrets/
 # Test artifacts  
 playwright-report/
 test-results/
+
+# Astro
+.astro/
