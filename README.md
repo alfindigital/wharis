@@ -1,48 +1,38 @@
-# WHARIS — Kalkulator Waris Islam
+# WHARIS: Kalkulator Waris Islam (Faraidh)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev)
 
-Kalkulator waris (faraidh) Islam sesuai syariat — hitung pembagian harta warisan berdasarkan Al-Quran dan fiqih Islam. Gratis, tanpa login, data tersimpan lokal.
+Alat hitung pembagian harta warisan menurut faraidh, untuk keluarga yang ingin gambaran awal sebelum bertanya ke ustadz atau ahli waris. Gratis, tanpa login, hitungan jalan di browser.
 
-**Live:** https://wharis.web.id
+**Coba langsung: https://wharis.web.id**
 
----
+> Hasil WHARIS adalah alat bantu hitung, bukan fatwa dan bukan penetapan pengadilan. Untuk keputusan resmi atau sengketa, konsultasikan dengan ustadz/ahli faraidh dan Pengadilan Agama.
 
-## Fitur
+## Yang bisa dilakukan
 
-- ⚖️ **Mesin faraidh pecahan eksak** — asal masalah, 'aul, radd, dan tashih; rupiah dibagi dengan pembulatan sisa terbesar sehingga totalnya pas
-- 👨‍👩‍👧 **23 jenis ahli waris** — pasangan, anak, cucu, ayah, ibu, kakek, nenek (dari ibu/ayah), saudara kandung/seayah/seibu, keponakan, paman, sepupu
-- 📚 **Kasus khusus** — Umariyatain, Musytarakah, Akdariyah, kakek bersama saudara (muqasamah & mu'addah ala Zaid bin Tsabit), takmilatu ats-tsulutsain, ashabah ma'al ghair
-- 🧭 **Pilihan pendapat** — kakek vs saudara (jumhur/Hanafi), Musytarakah (Syafi'i-Maliki/Hanafi-Hanbali), radd ke pasangan
-- 🧾 **Urutan potongan** — biaya jenazah → hutang → wasiat (maks. 1/3, otomatis dibatasi) + opsi harta bersama (KHI Pasal 96)
-- 📖 **Dalil & langkah hitung** di setiap hasil, plus panduan termasuk perbedaan dengan KHI
-- ✅ **Kasus uji** dari contoh baku kitab faraidh (`npm test`); jumlahnya tampil otomatis di aplikasi
-- 🔗 **Dalil bisa diklik**: nomor hadits ke sunnah.com, ayat ke quran.com
-- 🖨️ **Export** PDF/JPG/teks · 📱 mobile first · 🔒 tanpa server: hitungan di browser, data tetap di perangkat
+- Hitung bagian 23 jenis ahli waris (pasangan, anak, cucu, orang tua, kakek, nenek, saudara, keponakan, paman, sepupu) dengan pecahan eksak: asal masalah, 'aul, radd, dan tashih.
+- Rupiah dibagi dengan pembulatan sisa terbesar, jadi totalnya pas dengan harta yang diisi.
+- Kasus khusus: Umariyatain, Musytarakah, Akdariyah, kakek bersama saudara, 'ashabah ma'al ghair.
+- Pilihan pendapat untuk hal yang diperselisihkan ulama (kakek vs saudara, Musytarakah, radd ke pasangan).
+- Urutan potongan: biaya jenazah, hutang, wasiat (dibatasi maksimal 1/3), plus opsi harta bersama (KHI Pasal 96).
+- Dalil dan langkah hitung tampil di setiap hasil; dalil bisa diklik ke sunnah.com dan quran.com.
+- Simpan riwayat hitungan, ekspor ke PDF, JPG, atau teks.
+- Data yang kamu isi tersimpan di perangkat (localStorage), tidak dikirim ke server aplikasi.
 
----
-
-## Quick Start
+## Jalankan di komputer sendiri
 
 ```bash
 git clone https://github.com/alfindigital/wharis.git
 cd wharis
 npm install
 npm run dev
-npm run build   # astro build + scripts/check-build.mjs
 ```
 
-Deploy (akun Cloudflare utama): `npm test && npm run build && npx wrangler@4 pages deploy dist --project-name wharis-web-id --branch main --commit-dirty=true`.
+Perintah lain: `npm test` (kasus uji dari contoh kitab faraidh), `npm run lint`, `npm run build`.
 
----
+## Teknologi
 
-## Stack
-
-- Astro (output statis) + React 18 island + TypeScript. Tiap halaman (`/`, `/panduan`, `/riwayat`, `/pengaturan`) di-render jadi HTML saat build, lalu kalkulator React hidup di browser (`client:load`). Halaman Astro di `src/pages/*.astro`, komponen React di `src/views/`.
-- Tailwind CSS + shadcn/ui
-
----
+Astro (output statis) + React 18 + TypeScript, Tailwind CSS dan shadcn/ui. Halaman `/`, `/panduan`, `/riwayat`, `/pengaturan` dibuat jadi HTML saat build, kalkulatornya hidup di browser. Hosting: Cloudflare.
 
 ## Lisensi
 
