@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import AppRoot from '../components/AppRoot';
+import { PAGES, WEB_APP_JSON_LD } from '../lib/site';
+
+const meta = PAGES.home;
+---
+<Base meta={meta} jsonLd={[WEB_APP_JSON_LD]}>
+  <div id="root"><AppRoot client:load path="/" /></div>
+</Base>

@@ -127,3 +127,14 @@
       box-shadow 300ms ease !important;
   }
 }
+
+/* Akordeon dirender di server dengan forceMount (agar teks ada di HTML untuk bot).
+   Tanpa aturan ini, item tertutup tampak terbuka sampai hidrasi lalu runtuh (CLS). */
+[role="region"][data-state="closed"][data-orientation="vertical"] {
+  display: none;
+}
+
+/* Item akordeon yang terbuka dari server jangan beranimasi sebelum hidrasi (CLS). */
+html:not(.hydrated) [role="region"][data-state="open"][data-orientation="vertical"] {
+  animation: none;
+}

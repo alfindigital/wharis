@@ -1,9 +1,10 @@
+import { hydration } from '@/lib/hydration';
 import { useEffect, useRef, useState } from 'react';
 
 const THEME_EVENT = 'theme-change';
 
 function getInitial(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || hydration.pending) return false;
   return localStorage.getItem('theme') === 'dark';
 }
 

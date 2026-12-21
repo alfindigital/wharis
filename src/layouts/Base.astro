@@ -1,0 +1,82 @@
+---
+import '../index.css';
+import { ORIGIN, type PageMeta } from '../lib/site';
+
+interface Props {
+  meta: PageMeta;
+  jsonLd?: object[];
+}
+const { meta, jsonLd = [] } = Astro.props;
+const url = meta.path === '/404' ? undefined : `${ORIGIN}${meta.path}`;
+const ogTitle = meta.ogTitle ?? meta.title;
+const ogDescription = meta.ogDescription ?? meta.description;
+const twDescription = meta.twitterDescription ?? meta.description;
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    {url && <link rel="canonical" href={url} />}
+    {meta.noindex && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" content="#059669" />
+    <script is:inline>
+      (function () {
+        var host = window.location.hostname;
+        var isPreview =
+          host.indexOf('id-preview--') !== -1 ||
+          host.indexOf('preview--') !== -1 ||
+          host === 'lovableproject.com' ||
+          host.slice(-19) === '.lovableproject.com' ||
+          host === 'lovableproject-dev.com' ||
+          host.slice(-23) === '.lovableproject-dev.com';
+        if (!isPreview) {
+          var manifest = document.createElement('link');
+          manifest.rel = 'manifest';
+          manifest.href = '/manifest.json?v=3';
+          document.head.appendChild(manifest);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta name="author" content="Alfin Digital" />
+    <script is:inline>
+      // Default light mode; only dark when explicitly set
+      (function () {
+        try {
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (metaTheme) metaTheme.setAttribute('content', '#0c1211');
+          } else {
+            document.documentElement.classList.remove('dark');
+            if (metaTheme) metaTheme.setAttribute('content', '#059669');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    {url && <meta property="og:url" content={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WHARIS" />
+    <meta property="og:image" content={`${ORIGIN}/icon-512.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={twDescription} />
+    <meta name="twitter:image" content={`${ORIGIN}/icon-512.png`} />
+    {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

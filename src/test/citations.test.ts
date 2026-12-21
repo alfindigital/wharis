@@ -21,7 +21,7 @@ const VERIFIED = new Set([
 
 const HADITH = /(?:Al-Bukhari|Muslim|Abu Dawud|At-Tirmidzi|Ibnu Majah) no\. \d+/g;
 
-const SOURCES = import.meta.glob(['/src/lib/inheritance.ts', '/src/pages/Panduan.tsx'], {
+const SOURCES = import.meta.glob(['/src/lib/inheritance.ts', '/src/views/Panduan.tsx'], {
   query: '?raw', import: 'default', eager: true,
 }) as Record<string, string>;
 

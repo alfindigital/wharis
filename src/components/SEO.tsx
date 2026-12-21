@@ -1,5 +1,6 @@
-import { Helmet } from 'react-helmet-async';
-
+// Metadata (title, canonical, og, JSON-LD) kini dirender statis oleh Astro di <head>
+// (src/layouts/Base.astro + src/lib/site.ts). Komponen ini dipertahankan sebagai no-op
+// supaya halaman React tidak perlu diubah.
 interface SEOProps {
   title: string;
   description: string;
@@ -7,24 +8,6 @@ interface SEOProps {
   jsonLd?: object;
 }
 
-const BASE_URL = 'https://wharis.web.id';
-
-export default function SEO({ title, description, path, jsonLd }: SEOProps) {
-  const url = `${BASE_URL}${path}`;
-  return (
-    <Helmet>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:type" content="website" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      {jsonLd && (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      )}
-    </Helmet>
-  );
+export default function SEO(_props: SEOProps) {
+  return null;
 }

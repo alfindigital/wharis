@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import AppRoot from '../components/AppRoot';
+import { PAGES } from '../lib/site';
+import { faqJsonLd } from '../views/Panduan';
+const meta = PAGES.panduan;
+---
+<Base meta={meta} jsonLd={[faqJsonLd]}>
+  <div id="root"><AppRoot client:load path="/panduan" /></div>
+</Base>

@@ -4,7 +4,7 @@ import SEO from '@/components/SEO';
 import { Cited } from '@/lib/citations';
 
 
-const guides = [
+export const guides = [
   {
     id: 'dasar',
     title: 'Dasar Aturan Waris',
@@ -128,7 +128,7 @@ const guides = [
   },
 ];
 
-const faqJsonLd = {
+export const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: guides.flatMap(g =>
@@ -161,7 +161,7 @@ export default function Panduan() {
                 <p className="text-xs font-normal text-muted-foreground mt-0.5">{g.desc}</p>
               </div>
             </AccordionTrigger>
-            <AccordionContent>
+            <AccordionContent forceMount>
               <div className="space-y-3 pt-1">
                 {g.content.map((item, i) => (
                   <div key={i} className="bg-muted/50 rounded-lg p-3">

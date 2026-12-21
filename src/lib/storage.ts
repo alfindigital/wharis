@@ -1,3 +1,4 @@
+import { hydration } from './hydration';
 import { CalculationResult, DEFAULT_OPINIONS, Opinions } from './inheritance';
 
 // v2: format hasil berubah (pecahan eksak, rincian harta). Riwayat v1 tidak dibaca lagi.
@@ -6,6 +7,7 @@ const LEGACY_STORAGE_KEY = 'waris-islam-history';
 const OPINIONS_KEY = 'wharis-opinions';
 
 export function getHistory(): CalculationResult[] {
+  if (hydration.pending) return [];
   try {
     const data = localStorage.getItem(STORAGE_KEY);
     const list = data ? (JSON.parse(data) as CalculationResult[]) : [];
@@ -44,6 +46,7 @@ export function clearHistory(): boolean {
 }
 
 export function getOpinions(): Opinions {
+  if (hydration.pending) return DEFAULT_OPINIONS;
   try {
     const raw = localStorage.getItem(OPINIONS_KEY);
     return raw ? { ...DEFAULT_OPINIONS, ...JSON.parse(raw) } : DEFAULT_OPINIONS;
@@ -53,6 +56,8 @@ export function getOpinions(): Opinions {
 }
 
 export function saveOpinions(o: Opinions): void {
+  // Saat hidrasi state masih bawaan; jangan timpa pilihan tersimpan sebelum dibaca.
+  if (hydration.pending) return;
   try {
     localStorage.setItem(OPINIONS_KEY, JSON.stringify(o));
   } catch {

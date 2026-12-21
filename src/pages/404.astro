@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import AppRoot from '../components/AppRoot';
+import { PAGES } from '../lib/site';
+
+const meta = PAGES.notfound;
+---
+<Base meta={meta} jsonLd={[]}>
+  <div id="root"><AppRoot client:load path="/404" /></div>
+</Base>
