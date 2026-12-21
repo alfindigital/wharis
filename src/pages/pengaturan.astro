@@ -6,5 +6,5 @@ import { PAGES } from '../lib/site';
 const meta = PAGES.pengaturan;
 ---
 <Base meta={meta} jsonLd={[]}>
-  <div id="root"><AppRoot client:load path="/pengaturan" /></div>
+  <div id="root"><AppRoot client:only="react" path="/pengaturan" /></div>
 </Base>

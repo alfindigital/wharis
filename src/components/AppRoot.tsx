@@ -18,7 +18,7 @@ export default function AppRoot({ path }: { path: string }) {
       // membaca localStorage (opini di beranda, riwayat) dibuat ulang; panduan tidak,
       // supaya akordeonnya tidak beranimasi dua kali (CLS).
       window.dispatchEvent(new Event('theme-change'));
-      if (path === '/' || path === '/riwayat') setVersion(1);
+      if (path === '/' || path === '/riwayat' || path === '/pengaturan') setVersion(1);
     }
   }, [path]);
 
