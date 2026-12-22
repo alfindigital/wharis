@@ -22,5 +22,12 @@ must(text(pan).split(/\s+/).filter(Boolean).length > 500, 'panduan.html: kurang 
 for (const f of ['riwayat.html', 'pengaturan.html', '404.html', 'sitemap.xml', 'robots.txt', 'llms.txt']) {
   must(fs.existsSync(new URL(`../dist/${f}`, import.meta.url)), `${f} tidak ada`);
 }
+// Font wajib dari situs sendiri.
+const css = fs.readdirSync(new URL('../dist/_astro', import.meta.url)).filter((f) => f.endsWith('.css')).map((f) => `_astro/${f}`);
+for (const f of ['index.html', 'panduan.html', 'riwayat.html', 'pengaturan.html', '404.html', ...css]) {
+  const t = read(f);
+  must(!/fonts\.(googleapis|gstatic)\.com/.test(t), `${f}: masih memuat Google Fonts`);
+  for (const [, font] of t.matchAll(/\/(fonts\/[\w-]+\.woff2)/g)) must(fs.existsSync(new URL(`../dist/${font}`, import.meta.url)), `${f}: ${font} tidak ada`);
+}
 if (fails.length) { console.error('CHECK-BUILD GAGAL:\n- ' + fails.join('\n- ')); process.exit(1); }
 console.log('check-build OK');
