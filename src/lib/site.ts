@@ -55,5 +55,5 @@ export const WEB_APP_JSON_LD = {
   operatingSystem: 'Any',
   inLanguage: 'id-ID',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
-  publisher: { '@type': 'Organization', name: 'Alfin Digital', email: 'gmail@alfindigital.com' },
+  publisher: { '@type': 'Organization', name: 'Alfin Digital', url: 'https://alfindigital.com' },
 };

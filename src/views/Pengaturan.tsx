@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { Download, Trash2, Info, Moon, Mail } from 'lucide-react';
+import { Download, Trash2, Info, Moon, Send } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import SEO from '@/components/SEO';
 import { Label } from '@/components/ui/label';
@@ -149,11 +149,13 @@ export default function Pengaturan() {
             <Separator className="my-3" />
             <p className="text-xs font-medium text-foreground">Kritik & Saran</p>
             <a
-              href="mailto:gmail@alfindigital.com"
+              href="https://t.me/alfindigital"
+              target="_blank"
+              rel="noopener"
               className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline mt-1"
             >
-              <Mail className="h-3.5 w-3.5" />
-              gmail@alfindigital.com
+              <Send className="h-3.5 w-3.5" />
+              Telegram @alfindigital
             </a>
           </CardContent>
         </Card>
